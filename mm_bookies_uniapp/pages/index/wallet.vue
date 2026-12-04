@@ -118,7 +118,7 @@
 				style="min-height: 140px;font-weight: 400;line-height: 1.5;font-size: 10px;border-radius: 10px;background-color: #fff;padding: 5px 30px;margin: 5px 11px;box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;">
 				<view class="flex-row justify-between">
 					<view class="flex-column1 align-center">
-						<image :src="`/static/icon/register/${element.bank_code}.png`"
+						<image :src="bankIcon(element.bank_code)"
 							style="border-radius: 10px;height: 30px;width: 30px;" mode=""></image>
 						<text class="text-black"
 							style="font-family: __Inter_7be8ac, __Inter_Fallback_7be8ac;line-height: 1.5;font-weight: 600;font-size: 10px;">{{element.type}}</text>
@@ -219,6 +219,29 @@
 		},
 
 		methods: {
+			// 银行代码 → 图标名（与 wallet/withdraw.vue 保持一致）
+			normalizeBank(code) {
+				const map = {
+					'KBZ': 'KBZ Pay',
+					'KBZ Pay': 'KBZ Pay',
+					'KBZPAY': 'KBZ Pay',
+					'KBZBANK': 'KBZBANK',
+					'WaveMoney': 'Wave Money',
+					'Wave Money': 'Wave Money',
+					'WAVEPAY': 'Wave Money',
+					'AYA': 'AYA Bank',
+					'AYA BANK': 'AYA Bank',
+					'AYABANK': 'AYA Bank',
+					'AYAPAY': 'AYA Pay',
+					'AYA Pay': 'AYA Pay',
+					'CB': 'CB Pay'
+				}
+				return map[code] || code || ''
+			},
+			bankIcon(code) {
+				const c = this.normalizeBank(code)
+				return c ? '/static/icon/register/' + c + '.png' : ''
+			},
 			append_ap(datetimeStr) {
 				// 假设格式为 "2025-05-29 15:07"
 				const [datePart, timePart] = datetimeStr.split(' ');

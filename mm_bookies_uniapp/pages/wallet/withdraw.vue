@@ -7,8 +7,8 @@
 				<!-- 银行卡列表 -->
 				<view class="bank-card-item" v-for="(card,index) in card_list" :key="index">
 					<view class="bank-card-content" @click="selectCard(card)">
-						<image class="bank-icon" :src="`/static/icon/register/${card.bank_code}.png`"></image>
-						<text class="bank-name">{{card.bank_code}}</text>
+						<image class="bank-icon" :src="bankIcon(card.bank_code)"></image>
+						<text class="bank-name">{{bankName(card.bank_code)}}</text>
 						<text class="account-number">*****{{(card.acc_number || '').slice(-4)}}</text>
 						<!-- 删除按钮 -->
 						<view class="delete-btn" @click.stop="removeBank(card)" v-if="!card.is_default">
@@ -41,9 +41,9 @@
 					<view class="info-row">
 						<text class="info-label">{{ $t('bank type') }}</text>
 						<view class="bank-type-value">
-							<image class="bank-type-icon" :src="`/static/icon/register/${selectedCard.bank_code}.png`">
+							<image class="bank-type-icon" :src="bankIcon(selectedCard.bank_code)">
 							</image>
-							<text class="bank-type-text">{{selectedCard.bank_code}}</text>
+							<text class="bank-type-text">{{bankName(selectedCard.bank_code)}}</text>
 						</view>
 					</view>
 
@@ -129,7 +129,7 @@
 				<view class="bank-icon-selector">
 					<view class="bank-icon-item" v-for="(bank,index) in bank_add_list" :key="index"
 						@click="select_modal_bank(bank)" :class="card_conf.bank_code==bank.bank_code?'selected':''">
-						<image class="bank-icon-img" :src="`/static/icon/register/${bank.bank_code}.png`"></image>
+						<image class="bank-icon-img" :src="bankIcon(bank.bank_code)"></image>
 					</view>
 				</view>
 
@@ -268,6 +268,31 @@
 			},
 		},
 		methods: {
+			// 银行代码 → 显示名 / 图标名（与 deposit.vue 的 normalizeBank 保持一致）
+			normalizeBank(code) {
+				const map = {
+					'KBZ': 'KBZ Pay',
+					'KBZ Pay': 'KBZ Pay',
+					'KBZPAY': 'KBZ Pay',
+					'KBZBANK': 'KBZBANK',
+					'WaveMoney': 'Wave Money',
+					'Wave Money': 'Wave Money',
+					'WAVEPAY': 'Wave Money',
+					'AYA': 'AYA Bank',
+					'AYA BANK': 'AYA Bank',
+					'AYABANK': 'AYA Bank',
+					'AYAPAY': 'AYA Pay',
+					'AYA Pay': 'AYA Pay'
+				}
+				return map[code] || code || ''
+			},
+			bankName(code) {
+				return this.normalizeBank(code) || '-'
+			},
+			bankIcon(code) {
+				const c = this.normalizeBank(code)
+				return c ? '/static/icon/register/' + c + '.png' : ''
+			},
 			// 滚动事件冒泡给父页面，用于驱动 header 收起/展开
 			onScrollEmit(e) {
 				this.$emit('contentScroll', e)
@@ -519,7 +544,7 @@
 							},
 							{
 								bank_code: 'AYA',
-								label: 'AYA PAY',
+								label: 'AYA Bank',
 								checked: false
 							},
 							{

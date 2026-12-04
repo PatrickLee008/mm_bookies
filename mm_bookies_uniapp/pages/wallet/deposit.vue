@@ -32,20 +32,26 @@
 
 			<!-- ============ 3. 我的银行卡（仅选卡通道） ============ -->
 			<view class="section" v-if="selectedBank && needCard">
-				<view class="section-title">{{ $t('choose_bank_account') }}</view>
+				<view class="card-section-heading">
+					<view class="section-title">{{ $t('choose_bank_account') }}</view>
+					<view v-if="matchedCards.length" class="card-edit-button" @click="toggleCardEditing">
+						<text>{{ $t(editingCards ? 'Cancel' : 'edit') }}</text>
+						<text :class="editingCards ? 'cuIcon-close' : 'cuIcon-edit'"></text>
+					</view>
+				</view>
 				<view class="card-list">
 					<view class="card-item" v-for="c in matchedCards" :key="c.id"
-						:class="{ active: selectedCardId === c.id }" @click="selectedCardId = c.id">
+						:class="{ active: selectedCardId === c.id }" @click="selectCard(c.id)">
 						<image class="card-icon" :src="bankIcon(c.bank_code)" mode="aspectFit"></image>
 						<view class="card-info">
 							<text class="card-name">{{ c.acc_name || bankName(c.bank_code) }}</text>
 							<text class="card-num">{{ maskNumber(c.acc_number) }}</text>
 						</view>
-						<view class="card-radio">
+						<view v-if="!editingCards" class="card-radio">
 							<view v-if="selectedCardId === c.id" class="radio-dot"></view>
 						</view>
-						<!-- 主卡不可删（is_default=1），非主卡才显示删除 -->
-						<view v-if="c.is_default != 1" class="card-del" @click.stop="removeCard(c)">
+						<!-- 编辑态仅允许删除非主卡 -->
+						<view v-else-if="c.is_default != 1" class="card-del" @click.stop="removeCard(c)">
 							<text class="card-del-x">×</text>
 						</view>
 					</view>
@@ -203,6 +209,7 @@
 				selectedChannel: '',
 				selectedBank: '',
 				selectedCardId: null,
+				editingCards: false,
 				cardList: [],
 				amount: '',
 				submitting: false,
@@ -368,7 +375,8 @@
 						const d = res.data || {}
 						if (d.code === 20000) {
 							uni.showToast({ title: 'Removed', icon: 'success' })
-							if (this.selectedCardId === card.id) this.selectedCardId = null
+							if (String(this.selectedCardId) === String(card.id)) this.selectedCardId = null
+							this.editingCards = false
 							this.loadCards()
 						} else if (d.message === 'primary_card_cannot_delete') {
 							this.$notice.alert('Primary account cannot be removed')
@@ -380,6 +388,9 @@
 						}
 					})
 				})
+			},
+			toggleCardEditing() {
+				this.editingCards = !this.editingCards
 			},
 			loadCards() {
 				this.$http.get('/bank_card/get', {}, (res) => {
@@ -429,13 +440,19 @@
 				// 切换通道清空银行/卡/金额
 				this.selectedBank = ''
 				this.selectedCardId = null
+				this.editingCards = false
 				this.amount = ''
 				this.manualTxn = ''
 				this.manualPic = ''
 			},
 			selectBank(b) {
 				this.selectedBank = b
+				this.editingCards = false
 				this.ensureCard()
+			},
+			selectCard(cardId) {
+				if (this.editingCards) return
+				this.selectedCardId = cardId
 			},
 			ensureCard() {
 				const list = this.matchedCards
@@ -457,11 +474,17 @@
 			normalizeBank(code) {
 				const map = {
 					'KBZ': 'KBZ Pay',
+					'KBZ Pay': 'KBZ Pay',
 					'KBZPAY': 'KBZ Pay',
+					'KBZBANK': 'KBZBANK',
 					'WaveMoney': 'Wave Money',
+					'Wave Money': 'Wave Money',
 					'WAVEPAY': 'Wave Money',
-					'AYAPAY': 'AYAPAY',
-					'AYABANK': 'AYA BANK'
+					'AYA': 'AYA Bank',
+					'AYA BANK': 'AYA Bank',
+					'AYABANK': 'AYA Bank',
+					'AYAPAY': 'AYA Pay',
+					'AYA Pay': 'AYA Pay'
 				}
 				return map[code] || code
 			},
@@ -834,6 +857,32 @@
 		font-weight: 600;
 		color: $color-primary;
 		margin: 10px 0;
+	}
+
+	.card-section-heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.card-section-heading .section-title {
+		flex: 1;
+		margin-right: 8px;
+	}
+
+	.card-edit-button {
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+		padding: 3px 8px;
+		border: 1px solid $color-primary;
+		border-radius: 14px;
+		color: $color-primary;
+		font-size: 12px;
+	}
+
+	.card-edit-button .cuIcon-edit {
+		margin-left: 5px;
 	}
 
 	/* ---------- 银行宫格 ---------- */

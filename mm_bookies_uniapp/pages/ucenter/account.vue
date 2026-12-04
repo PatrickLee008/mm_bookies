@@ -28,7 +28,7 @@
 					</view>
 				</view>
 				<view class="bank-rec" v-if="card_list[0]">
-					<image :src="`/static/icon/register/${card_list[0].bank_code}.png`"
+					<image :src="bankIcon(card_list[0].bank_code)"
 						style="height: 60px;border-radius: 50%;" mode="heightFix"></image>
 					<view class="bank-info-text margin-left-sm">
 						<text
@@ -140,11 +140,18 @@
 				confirm_password: '',
 				userInfo: null,
 				bank_title: {
-					'aya': 'AYA',
-					'cbpay': 'CB',
-					'kbz': 'KBZ',
-					'kpay': 'KBZ Pay',
-					'wave': 'Wave Money',
+					'AYA': 'AYA Bank',
+					'AYA BANK': 'AYA Bank',
+					'AYABANK': 'AYA Bank',
+					'AYAPAY': 'AYA Pay',
+					'CB': 'CB',
+					'CB Pay': 'CB',
+					'KBZ': 'KBZ Pay',
+					'KBZ Pay': 'KBZ Pay',
+					'KBZPAY': 'KBZ Pay',
+					'KBZBANK': 'KBZBANK',
+					'Wave Money': 'Wave Money',
+					'WaveMoney': 'Wave Money'
 				},
 				show_set_password: false,
 
@@ -173,6 +180,29 @@
 			this.get_bank_card_list()
 		},
 		methods: {
+			// 银行代码 → 图标名（与 wallet/withdraw.vue 保持一致）
+			normalizeBank(code) {
+				const map = {
+					'KBZ': 'KBZ Pay',
+					'KBZ Pay': 'KBZ Pay',
+					'KBZPAY': 'KBZ Pay',
+					'KBZBANK': 'KBZBANK',
+					'WaveMoney': 'Wave Money',
+					'Wave Money': 'Wave Money',
+					'WAVEPAY': 'Wave Money',
+					'AYA': 'AYA Bank',
+					'AYA BANK': 'AYA Bank',
+					'AYABANK': 'AYA Bank',
+					'AYAPAY': 'AYA Pay',
+					'AYA Pay': 'AYA Pay',
+					'CB': 'CB Pay'
+				}
+				return map[code] || code || ''
+			},
+			bankIcon(code) {
+				const c = this.normalizeBank(code)
+				return c ? '/static/icon/register/' + c + '.png' : ''
+			},
 			handle_input_blur(fieldType, options = {}) {
 				// 1. 更新焦点状态
 				this[`${fieldType}_focused`] = false;

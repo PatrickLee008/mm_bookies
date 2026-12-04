@@ -488,12 +488,18 @@
 						];
 
 						// 根据paymentType加载对应的银行图标
-						let bankIconPath = null;
-						if (this.payInfo.paymentType === 'KBZ') {
-							bankIconPath = '/static/icon/register/KBZ Pay.png';
-						} else if (this.payInfo.paymentType === 'WaveMoney') {
-							bankIconPath = '/static/icon/register/Wave Money.png';
-						}
+						const bankIconMap = {
+							KBZ: '/static/icon/register/KBZ Pay.png',
+							KBZPAY: '/static/icon/register/KBZ Pay.png',
+							KBZBANK: '/static/icon/register/KBZBANK.png',
+							WaveMoney: '/static/icon/register/Wave Money.png',
+							WAVEPAY: '/static/icon/register/Wave Money.png',
+							AYA: '/static/icon/register/AYA Bank.png',
+							'AYA BANK': '/static/icon/register/AYA Bank.png',
+							AYABANK: '/static/icon/register/AYA Bank.png',
+							AYAPAY: '/static/icon/register/AYA Pay.png'
+						};
+						const bankIconPath = bankIconMap[this.payInfo.paymentType] || null;
 
 						if (bankIconPath) {
 							loadImages.push(this.loadImage(bankIconPath));

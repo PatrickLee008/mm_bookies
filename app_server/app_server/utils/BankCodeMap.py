@@ -2,22 +2,20 @@
 """
 银行代码映射层（mm_bookies 专用）
 
-背景（2026-10-29 按库内实际数据核对）：
+背景（2026-10-29 按库内实际数据核对，2026-12-04 按正式服数据更新）：
     库内 m_app_bank_code 的取值是「混合语义」的，不能想当然：
       'KBZ Pay'     = KBZ Pay 钱包
       'Wave Money'  = Wave Money 钱包
-      'KBZ'         = Kanbawza Bank（银行，不是钱包）
-      'AYA'         = Ayeyarwaddy Bank（银行，不是 AYA Pay；前端 label 写成 "AYA PAY" 是错的）
+      'KBZBANK'     = Kanbawza Bank（银行；正式服已由旧值 'KBZ' 迁移而来）
+      'AYA'         = Ayeyarwaddy Bank（银行，App 显示 AYA Bank；不是 AYA Pay）
       'YOMA'        = YOMA Banking（银行）
-      'KBZBANK' / 'AYA BANK' / 'AYAPAY' = 本次新增，用于区分银行与钱包
+      'AYAPAY'      = AYA Pay 钱包
     支付中心标准码：KBZ（钱包）/ WaveMoney（钱包）/ KBZBANK / YOMA / AYA（银行）/ AYAPAY（钱包）。
 
-    ⚠️ 关键歧义：库内 'KBZ' 是银行，支付中心 'KBZ' 是钱包，不能直接透传。
-       实际业务数据（m_app_member_bankcard / m_app_agent_bankcard）只有
-       'KBZ Pay' 与 'Wave Money' 两种钱包，因此：
-         · 'KBZ Pay' → 支付中心 'KBZ'（钱包）
-         · 库内 'KBZ'（银行）→ 支付中心 'KBZBANK'
-       为兼容老前端可能传 'KBZ'，normalize('KBZ') 仍按钱包处理（见下）。
+    ⚠️ 关键歧义：旧库内 'KBZ' 曾表示 Kanbawza Bank，支付中心 'KBZ' 表示钱包。
+       正式服银行代码已改为 'KBZBANK'；为与 App 展示统一，'KBZ' 与 'KBZ Pay' 一律按钱包处理，
+       银行请使用 'KBZBANK'（normalize / to_pay_center 均如此）。
+       为兼容老前端可能传 'KBZ'，normalize('KBZ') 按钱包处理（见下）。
 
 约定：
     1) 库内标准值一律使用 BANK_* 常量；
@@ -45,15 +43,21 @@ MCPAY_BANKS = WALLET_BANKS + (BANK_BANK_KBZ, BANK_BANK_YOMA, BANK_BANK_AYA, BANK
 _TO_PAY_CENTER = {
     'KBZ Pay': 'KBZ',            # 钱包
     'KBZPAY': 'KBZ',
-    'KBZ': 'KBZBANK',            # 库内 'KBZ' 是 Kanbawza Bank（银行）
-    'KBZBANK': 'KBZBANK',
+    'KBZ': 'KBZ',                # 与 KBZ Pay 统一按钱包处理
+    'KBZBANK': 'KBZBANK',        # 银行
+    'KBZ BANK': 'KBZBANK',
+    'KBZ Bank': 'KBZBANK',
     'Wave Money': 'WaveMoney',   # 钱包
     'WaveMoney': 'WaveMoney',
     'WAVEPAY': 'WaveMoney',
     'YOMA': 'YOMA',              # 银行
     'AYA': 'AYA',                # 银行（Ayeyarwaddy）
     'AYA BANK': 'AYA',
+    'AYA Bank': 'AYA',
+    'AYABANK': 'AYA',
     'AYAPAY': 'AYAPAY',          # 钱包
+    'AYA PAY': 'AYAPAY',
+    'AYA Pay': 'AYAPAY',
 }
 
 # 支付中心值 → 库内标准值
@@ -61,11 +65,15 @@ _FROM_PAY_CENTER = {
     'KBZ': BANK_WALLET_KBZ,
     'KBZPAY': BANK_WALLET_KBZ,
     'KBZBANK': BANK_BANK_KBZ,
+    'KBZ BANK': BANK_BANK_KBZ,
     'WaveMoney': BANK_WALLET_WAVE,
     'WAVEPAY': BANK_WALLET_WAVE,
     'YOMA': BANK_BANK_YOMA,
     'AYA': BANK_BANK_AYA,
+    'AYA BANK': BANK_BANK_AYA,
+    'AYABANK': BANK_BANK_AYA,
     'AYAPAY': BANK_WALLET_AYA,
+    'AYA PAY': BANK_WALLET_AYA,
 }
 
 # 任意写法 → 库内标准值（前端传值 / 历史数据兼容）
@@ -78,11 +86,16 @@ _NORMALIZE = {
     'Wave Money': BANK_WALLET_WAVE,
     'WAVEPAY': BANK_WALLET_WAVE,
     'KBZBANK': BANK_BANK_KBZ,
+    'KBZ BANK': BANK_BANK_KBZ,
+    'KBZ Bank': BANK_BANK_KBZ,
     'YOMA': BANK_BANK_YOMA,
     'AYA': BANK_BANK_AYA,
     'AYA BANK': BANK_BANK_AYA,
+    'AYA Bank': BANK_BANK_AYA,
     'AYABANK': BANK_BANK_AYA,
     'AYAPAY': BANK_WALLET_AYA,
+    'AYA PAY': BANK_WALLET_AYA,
+    'AYA Pay': BANK_WALLET_AYA,
 }
 
 

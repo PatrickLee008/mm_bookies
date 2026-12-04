@@ -215,11 +215,17 @@
 			normalizeBank(code) {
 				const aliases = {
 					KBZ: 'KBZ Pay',
+					'KBZ Pay': 'KBZ Pay',
 					KBZPAY: 'KBZ Pay',
+					KBZBANK: 'KBZBANK',
 					WaveMoney: 'Wave Money',
+					'Wave Money': 'Wave Money',
 					WAVEPAY: 'Wave Money',
-					AYAPAY: 'AYAPAY',
-					AYABANK: 'AYA BANK'
+					AYA: 'AYA Bank',
+					'AYA BANK': 'AYA Bank',
+					AYABANK: 'AYA Bank',
+					AYAPAY: 'AYA Pay',
+					'AYA Pay': 'AYA Pay'
 				}
 				return aliases[code] || code
 			},

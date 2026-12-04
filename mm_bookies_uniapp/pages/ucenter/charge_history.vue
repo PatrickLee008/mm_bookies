@@ -128,9 +128,11 @@ export default {
 	methods: {
 			normalizeBank(code) {
 				const map = {
-					'KBZ': 'KBZ Pay', 'KBZPAY': 'KBZ Pay',
-					'WaveMoney': 'Wave Money', 'WAVEPAY': 'Wave Money',
-					'AYAPAY': 'AYAPAY', 'AYABANK': 'AYA BANK'
+					'KBZ': 'KBZ Pay', 'KBZ Pay': 'KBZ Pay', 'KBZPAY': 'KBZ Pay',
+					'KBZBANK': 'KBZBANK',
+					'WaveMoney': 'Wave Money', 'Wave Money': 'Wave Money', 'WAVEPAY': 'Wave Money',
+					'AYA': 'AYA Bank', 'AYA BANK': 'AYA Bank', 'AYABANK': 'AYA Bank',
+					'AYAPAY': 'AYA Pay', 'AYA Pay': 'AYA Pay'
 				}
 				return map[code] || code || ''
 			},

@@ -383,7 +383,7 @@
 					checked: false
 				}, {
 					bank_code: 'AYA',
-					label: 'AYA PAY',
+					label: 'AYA Bank',
 					checked: false,
 				}, {
 					bank_code: 'Citizen Pay',
@@ -647,6 +647,8 @@
 					if (res.statusCode == 200) {
 						_this.agent_bankcard = res.data.item
 						if (_this.agent_bankcard.rc_bank_code == 'CB') _this.agent_bankcard.rc_bank_code = 'CB Pay'
+						if (_this.agent_bankcard.rc_bank_code == 'AYAPAY') _this.agent_bankcard.rc_bank_code = 'AYA Pay'
+						if (_this.agent_bankcard.rc_bank_code == 'AYABANK') _this.agent_bankcard.rc_bank_code = 'AYA Bank'
 
 					}
 					if (res.statusCode == 501) {

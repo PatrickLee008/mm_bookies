@@ -92,9 +92,16 @@
 		KBZ: '/static/icon/register/KBZ Pay.png',
 		'KBZ Pay': '/static/icon/register/KBZ Pay.png',
 		KBZPAY: '/static/icon/register/KBZ Pay.png',
+		KBZBANK: '/static/icon/register/KBZBANK.png',
+		'KBZ BANK': '/static/icon/register/KBZBANK.png',
 		WaveMoney: '/static/icon/register/Wave Money.png',
 		'Wave Money': '/static/icon/register/Wave Money.png',
-		WAVEPAY: '/static/icon/register/Wave Money.png'
+		WAVEPAY: '/static/icon/register/Wave Money.png',
+		AYA: '/static/icon/register/AYA Bank.png',
+		'AYA BANK': '/static/icon/register/AYA Bank.png',
+		AYABANK: '/static/icon/register/AYA Bank.png',
+		AYAPAY: '/static/icon/register/AYA Pay.png',
+		'AYA Pay': '/static/icon/register/AYA Pay.png'
 	}
 	const LOCAL_EXPIRY_POLL_INTERVAL = 10000
 	const MAX_LOCAL_EXPIRY_POLL_MS = 30 * 60 * 1000

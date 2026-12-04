@@ -16,7 +16,7 @@
 					style="line-height: 1.5;box-shadow: rgba(0, 0, 0, 0.5) 0px 4px 8px;padding: 12px;border-radius: 4px;margin-bottom: 15px;"
 					v-if="card_list[0]">
 					<view class="flex-column1 justify-center align-center margin-left-sm" @click="">
-						<image class="title-icon" :src="`/static/icon/register/${card_list[0].bank_code}.png`"></image>
+						<image class="title-icon" :src="bankIcon(card_list[0].bank_code)"></image>
 					</view>
 					<view class="flex-column1 justify-center align-start width-45" @click="">
 						<view class="bank-title">{{card_list[0].acc_name}}</view>
@@ -160,6 +160,29 @@
 			}
 		},
 		methods: {
+			// 银行代码 → 图标名（与 wallet/withdraw.vue 保持一致）
+			normalizeBank(code) {
+				const map = {
+					'KBZ': 'KBZ Pay',
+					'KBZ Pay': 'KBZ Pay',
+					'KBZPAY': 'KBZ Pay',
+					'KBZBANK': 'KBZBANK',
+					'WaveMoney': 'Wave Money',
+					'Wave Money': 'Wave Money',
+					'WAVEPAY': 'Wave Money',
+					'AYA': 'AYA Bank',
+					'AYA BANK': 'AYA Bank',
+					'AYABANK': 'AYA Bank',
+					'AYAPAY': 'AYA Pay',
+					'AYA Pay': 'AYA Pay',
+					'CB': 'CB Pay'
+				}
+				return map[code] || code || ''
+			},
+			bankIcon(code) {
+				const c = this.normalizeBank(code)
+				return c ? '/static/icon/register/' + c + '.png' : ''
+			},
 			goto(url) {
 				uni.reLaunch({
 					url: url,
