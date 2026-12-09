@@ -175,6 +175,50 @@
 	import ConfirmDialog from '@/components/common/confirm-dialog.vue'
 	import { sanitizeAccNumber, sanitizeAccName, validateAccNumber, validateAccName } from '@/utils/bank-card.js'
 
+	// 提现可绑定的银行白名单（App 侧展示顺序/图标）；
+	// 实际展示仍按 purpose=withdraw 的代理“提现/全部”银行卡过滤，与充值卡、充值通道配置独立。
+	const WITHDRAW_BANKS = [{
+			bank_code: 'KBZ Pay',
+			label: 'KBZPay',
+			checked: true
+		},
+		{
+			bank_code: 'Wave Money',
+			label: 'WavePAY',
+			checked: false
+		},
+		{
+			bank_code: 'KBZBANK',
+			label: 'KBZ Bank',
+			checked: false
+		},
+		{
+			bank_code: 'YOMA',
+			label: 'YOMA',
+			checked: false
+		},
+		{
+			bank_code: 'AYA',
+			label: 'AYA Bank',
+			checked: false
+		},
+		{
+			bank_code: 'AYAPAY',
+			label: 'AYA Pay',
+			checked: false
+		},
+		{
+			bank_code: 'Citizen Pay',
+			label: 'Citizen Pay',
+			checked: false
+		},
+		{
+			bank_code: 'UAB Pay',
+			label: 'UAB Pay',
+			checked: false
+		},
+	]
+
 	export default {
 		name: 'WalletWithdraw',
 		components: {
@@ -517,52 +561,22 @@
 				})
 				_this.deleteTargetBank = null
 			},
-			// 通过接口获取 admin 配置的可用银行列表并过滤 bank_add_list
+			// 提现绑卡银行：只按“用途=提现/全部”的代理银行卡过滤，与充值通道配置独立
 			loadAvailableBanks() {
-				var _this = this
-				_this.$http.get('/agent_bankcard/available_banks', {
-					data: {}
+				this.$http.get('/agent_bankcard/available_banks', {
+					data: { purpose: 'withdraw' }
 				}, (res) => {
-					if (res.statusCode == 200 && res.data) {
-						const auto = res.data.auto || []
-						const manual = res.data.manual || []
-						// 合并 auto 和 manual 中的 bank_code，去重
-						const codes = new Set()
-						auto.forEach(b => codes.add(b.bank_code))
-						manual.forEach(b => codes.add(b.bank_code))
-						const availableCodes = Array.from(codes)
-
-						const allBanks = [{
-								bank_code: 'KBZ Pay',
-								label: 'KBZPay',
-								checked: true
-							},
-							{
-								bank_code: 'Wave Money',
-								label: 'WavePAY',
-								checked: false
-							},
-							{
-								bank_code: 'AYA',
-								label: 'AYA Bank',
-								checked: false
-							},
-							{
-								bank_code: 'Citizen Pay',
-								label: 'Citizen Pay',
-								checked: false
-							},
-							{
-								bank_code: 'UAB Pay',
-								label: 'UAB Pay',
-								checked: false
-							},
-						]
-						_this.bank_add_list = allBanks.filter(bank => availableCodes.includes(bank.bank_code))
-						if (_this.bank_add_list.length > 0) {
-							_this.bank_add_list[0].checked = true
-						}
+					if (res.statusCode !== 200 || !res.data) return
+					const codes = new Set()
+					;(res.data.auto || []).forEach(b => codes.add(b.bank_code))
+					;(res.data.manual || []).forEach(b => codes.add(b.bank_code))
+					const list = WITHDRAW_BANKS
+						.filter(bank => codes.has(bank.bank_code))
+						.map(bank => ({ ...bank }))
+					if (list.length > 0) {
+						list[0].checked = true
 					}
+					this.bank_add_list = list
 				})
 			},
 		},

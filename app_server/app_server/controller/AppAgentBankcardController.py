@@ -134,12 +134,16 @@ def get_supported_bank_types():
 @agent_bankcard.route('/available_banks', methods=['GET'])
 @auth.login_required
 def get_available_banks():
-    """获取Manual和Auto两种充值方式下的可用银行列表（一次返回）
+    """获取可用银行列表（充值 / 提现独立）
+
+    参数：
+        purpose: deposit（默认，充值绑卡）/ withdraw（提现绑卡）
 
     返回：
-        manual: Manual模式可用银行列表
-        auto: Auto模式可用银行列表
+        manual: Manual 模式可用银行列表
+        auto: 网关（自动）模式可用银行列表
     """
+    purpose = (request.args.get('purpose') or 'deposit').strip().lower()
     try:
         # 基础查询条件
         base_filter = [
@@ -147,8 +151,15 @@ def get_available_banks():
             AppAgentBankcard.del_flag == 0,
             AppAgentBankcard.tenant_id == '10000',
             AppAgentBankcard.status == 1,
-            AppAgentBankcard.type.in_(['All', 'Deposit'])
         ]
+        if purpose == 'withdraw':
+            # 提现只看用途为 提现/全部 的代理银行卡（历史 null 按全部处理），与充值卡独立
+            base_filter.append(or_(
+                AppAgentBankcard.type.in_(['All', 'Withdraw']),
+                AppAgentBankcard.type.is_(None),
+            ))
+        else:
+            base_filter.append(AppAgentBankcard.type.in_(['All', 'Deposit']))
 
         # 查询所有符合条件的银行卡
         bankcards = AppAgentBankcard.query.filter(*base_filter).all()
@@ -164,6 +175,11 @@ def get_available_banks():
                 if bank_code not in manual_dict:
                     manual_dict[bank_code] = {'bank_code': bank_code, 'count': 0}
                 manual_dict[bank_code]['count'] += 1
+            elif purpose == 'withdraw' and card.channel_type:
+                # 提现：除 Manual 外的网关出款卡都算可用（不受充值 PAY_CHANNEL_TYPE 限制）
+                if bank_code not in auto_dict:
+                    auto_dict[bank_code] = {'bank_code': bank_code, 'count': 0}
+                auto_dict[bank_code]['count'] += 1
             elif card.channel_type == pay_channel_type:
                 if bank_code not in auto_dict:
                     auto_dict[bank_code] = {'bank_code': bank_code, 'count': 0}
