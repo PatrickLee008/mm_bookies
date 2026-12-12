@@ -691,9 +691,14 @@ def process_match_odds(match_data, db_session, match_id, match_web_id, odds_conf
     :return: 是否有符合条件的赔率被添加
     """
     # 先删除该比赛的所有赔率数据，避免重复
+    # 赔率主键为 {MATCH_WEB_ID}_{类型}，同一 webId 可能残留旧 MATCH_ID 的记录，
+    # 只按 MATCH_ID 删除会漏掉，导致 INSERT 主键冲突（1062），必须同时按 MATCH_WEB_ID 清理
     db_session.query(MatchAttr).filter(
-        MatchAttr.MATCH_ID == match_id
-    ).delete()
+        or_(
+            MatchAttr.MATCH_ID == match_id,
+            MatchAttr.MATCH_WEB_ID == str(match_web_id)
+        )
+    ).delete(synchronize_session=False)
     
     # 获取赔率数据，API返回的是attrList
     odds_data = match_data.get('attrList', [])
